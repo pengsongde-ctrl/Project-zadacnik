@@ -15,3 +15,4 @@ li.done .task-text { text-decoration: line-through; color: #aaa; }
 .task-text { flex: 1; font-size: 15px; color: #333; }
 .delete-btn { background: none; border: none; color: #ffffff; cursor: pointer; font-size: 18px; padding: 0 4px; }
 .delete-btn:hover { color: #e74c3c; }
+.error {color: #e74c3c;font-size: 13px;margin-top: 6px;min-height: 18px;}

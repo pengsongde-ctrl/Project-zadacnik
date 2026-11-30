@@ -65,9 +65,16 @@ function render() {
 }
 
 function addTask() {
-  const text = input.value.trim();
-  if (!text) return;
-  const tasks = loadTasks();
+  const text = input.value.trim(); // 1
+  
+  if (!text) {                     // 2
+    showError('Введите текст задачи — пустые задачи не добавляются.'); // 3
+    return;                        // 4
+  }
+  
+  clearError();                    // 5
+  
+  const tasks = loadTasks();       // 6
   tasks.unshift({ text, done: false });
   saveTasks(tasks);
   input.value = '';
@@ -80,3 +87,15 @@ input.addEventListener('keydown', (e) => {
 });
 
 render();
+
+function showError(msg) {
+  const err = document.getElementById('errorMsg'); // 1
+  err.textContent = msg;                           // 2
+  err.hidden = false;                              // 3
+}
+
+function clearError() {
+  const err = document.getElementById('errorMsg'); // 1
+  err.textContent = '';                            // 2
+  err.hidden = true;                               // 3
+}
