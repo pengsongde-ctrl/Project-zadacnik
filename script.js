@@ -2,12 +2,29 @@ const input = document.getElementById('taskInput');
 const addBtn = document.getElementById('addBtn');
 const taskList = document.getElementById('taskList');
 
+const STORAGE_KEY = 'tasks';
+
 function loadTasks() {
-  return JSON.parse(localStorage.getItem('tasks') || '[]');
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(t =>
+      t && typeof t.text === 'string' && typeof t.done === 'boolean'
+    );
+  } catch (e) {
+    console.warn('Не удалось прочитать задачи из localStorage:', e);
+    return [];
+  }
 }
 
 function saveTasks(tasks) {
-  localStorage.setItem('tasks', JSON.stringify(tasks));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  } catch (e) {
+    console.warn('Не удалось сохранить задачи в localStorage:', e);
+  }
 }
 
 function render() {
