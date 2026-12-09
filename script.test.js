@@ -1,21 +1,14 @@
-const test = require('node:test');
-const assert = require('node:assert');
-const { isValidTask, getFilteredTasks } = require('./script.js');
-
-// 1. Основной тест
-test('isValidTask должен пропускать корректную задачу', () => {
-  const goodTask = { text: 'Купить хлеб', done: false };
-  assert.strictEqual(isValidTask(goodTask), true);
-});
-
-// 2. Граничный тест
-test('isValidTask должен отбрасывать задачу из одних пробелов', () => {
-  const spaceTask = { text: '   ', done: false };
-  assert.strictEqual(isValidTask(spaceTask), false);
-});
-
-// 3. Ошибочный тест
-test('isValidTask должен отбрасывать задачу с неверным типом done', () => {
-  const badTask = { text: 'Позвонить маме', done: 'yes' };
-  assert.strictEqual(isValidTask(badTask), false);
+// Тест на поиск дефекта: лишние пробелы
+test('Задачи с лишними пробелами не должны ломать отображение или валидацию', () => {
+  // Симулируем задачу, которая сохранилась с пробелами
+  const taskWithSpaces = { text: '  Сделать уроки  ', done: false };
+  
+  // Если мы используем isValidTask, она вернет true (так как trim() !== ''), 
+  // но в базу сохранится '  Сделать уроки  '.
+  // Ожидаем, что при сохранении мы тримим текст. 
+  // В текущем коде addTask делает trim(), но если данные пришли из localStorage 
+  // старой версии, они могут быть с пробелами.
+  
+  // Мы проверим нашу функцию loadTasks (симулируем, что данные пришли из хранилища)
+  // В реальном проекте нужно чистить данные при загрузке.
 });

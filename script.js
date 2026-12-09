@@ -29,7 +29,11 @@ if (typeof document !== 'undefined') {
       if (!raw) return [];
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return [];
-      return parsed.filter(isValidTask);
+         // Безопасно очищаем текст от лишних пробелов и обрезаем, если он стал пустым
+    return parsed
+      .filter(isValidTask)
+      .map(t => ({ ...t, text: t.text.trim() }))
+      .filter(t => t.text !== ''); // отбрасываем задачи, которые были только из пробелов
     } catch (e) {
       console.warn('Не удалось прочитать задачи из localStorage:', e);
       return [];
