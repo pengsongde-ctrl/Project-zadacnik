@@ -1,45 +1,50 @@
-const input = document.getElementById('taskInput');
-const addBtn = document.getElementById('addBtn');
-const taskList = document.getElementById('taskList');
-
+// --- ЧИСТАЯ ЛОГИКА (доступна и в браузере, и в тестах) ---
 const STORAGE_KEY = 'tasks';
+let currentFilter = 'all';
 
-let currentFilter = 'all'; // 'all' | 'active' | 'done'
-
-function loadTasks() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(t =>
-      t && typeof t.text === 'string' && typeof t.done === 'boolean'
-    );
-  } catch (e) {
-    console.warn('Не удалось прочитать задачи из localStorage:', e);
-    return [];
-  }
+function isValidTask(task) {
+  return !!(
+    task && 
+    typeof task.text === 'string' && 
+    task.text.trim() !== '' && 
+    typeof task.done === 'boolean'
+  );
 }
 
-
-function saveTasks(tasks) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-  } catch (e) {
-    console.warn('Не удалось сохранить задачи в localStorage:', e);
-  }
-}
-
-function getFilteredTasks(tasks) {
-  if (currentFilter === 'active') return tasks.filter(t => !t.done);
-  if (currentFilter === 'done')   return tasks.filter(t => t.done);
+function getFilteredTasks(tasks, filter = currentFilter) {
+  if (filter === 'active') return tasks.filter(t => !t.done);
+  if (filter === 'done')   return tasks.filter(t => t.done);
   return tasks;
 }
 
-function render() {
-  const tasks = loadTasks();
-  taskList.innerHTML = '';
-  getFilteredTasks(tasks).forEach(task => {
+// --- ЛОГИКА РАБОТЫ С DOM (только для браузера) ---
+if (typeof document !== 'undefined') {
+  const input = document.getElementById('taskInput');
+  const addBtn = document.getElementById('addBtn');
+  const taskList = document.getElementById('taskList');
+
+  function loadTasks() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(isValidTask);
+    } catch (e) {
+      console.warn('Не удалось прочитать задачи из localStorage:', e);
+      return [];
+    }
+  }
+
+  function saveTasks(tasks) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    } catch (e) {
+      console.warn('Не удалось сохранить задачи в localStorage:', e);
+    }
+  }
+
+  function createTaskItem(task, tasks) {
     const li = document.createElement('li');
     if (task.done) li.classList.add('done');
 
@@ -72,58 +77,62 @@ function render() {
     li.appendChild(checkbox);
     li.appendChild(span);
     li.appendChild(delBtn);
-    taskList.appendChild(li);
-  });
-}
-
-function addTask() {
-  const text = input.value.trim(); // 1
-  
-  if (!text) {                     // 2
-    showError('Введите текст задачи — пустые задачи не добавляются.'); // 3
-    return;                        // 4
+    return li;
   }
-  
-  clearError();                    // 5
-  
-  const tasks = loadTasks();       // 6
-  tasks.unshift({ text, done: false });
-  saveTasks(tasks);
-  input.value = '';
+
+  function render() {
+    const tasks = loadTasks();
+    taskList.innerHTML = '';
+    getFilteredTasks(tasks).forEach(task => {
+      taskList.appendChild(createTaskItem(task, tasks));
+    });
+  }
+
+  function addTask() {
+    const text = input.value.trim();
+    if (!text) {
+      showError('Введите текст задачи — пустые задачи не добавляются.');
+      return;
+    }
+    clearError();
+    const tasks = loadTasks();
+    tasks.unshift({ text, done: false });
+    saveTasks(tasks);
+    input.value = '';
+    render();
+  }
+
+  addBtn.addEventListener('click', addTask);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') addTask();
+  });
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentFilter = btn.dataset.filter;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.toggle('active', b === btn);
+      });
+      render();
+    });
+  });
+
+  function showError(msg) {
+    const err = document.getElementById('errorMsg');
+    err.textContent = msg;
+    err.hidden = false;
+  }
+
+  function clearError() {
+    const err = document.getElementById('errorMsg');
+    err.textContent = '';
+    err.hidden = true;
+  }
+
   render();
 }
 
-addBtn.addEventListener('click', addTask);
-input.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') addTask();
-});
-
-render();
-
-function showError(msg) {
-  const err = document.getElementById('errorMsg'); // 1
-  err.textContent = msg;                           // 2
-  err.hidden = false;                              // 3
+// --- ЭКСПОРТ ДЛЯ ТЕСТОВ ---
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { isValidTask, getFilteredTasks };
 }
-
-function clearError() {
-  const err = document.getElementById('errorMsg'); // 1
-  err.textContent = '';                            // 2
-  err.hidden = true;                               // 3
-}
-function clearError() {
-  const err = document.getElementById('errorMsg');
-  err.textContent = '';
-  err.hidden = true;
-}
-
-// ↓↓↓ ВСТАВИТЬ В КОНЕЦ ФАЙЛА ↓↓↓
-document.querySelectorAll('.filter-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    currentFilter = btn.dataset.filter;
-    document.querySelectorAll('.filter-btn').forEach(b => {
-      b.classList.toggle('active', b === btn);
-    });
-    render();
-  });
-});
