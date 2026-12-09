@@ -4,6 +4,8 @@ const taskList = document.getElementById('taskList');
 
 const STORAGE_KEY = 'tasks';
 
+let currentFilter = 'all'; // 'all' | 'active' | 'done'
+
 function loadTasks() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -19,6 +21,7 @@ function loadTasks() {
   }
 }
 
+
 function saveTasks(tasks) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
@@ -27,10 +30,16 @@ function saveTasks(tasks) {
   }
 }
 
+function getFilteredTasks(tasks) {
+  if (currentFilter === 'active') return tasks.filter(t => !t.done);
+  if (currentFilter === 'done')   return tasks.filter(t => t.done);
+  return tasks;
+}
+
 function render() {
   const tasks = loadTasks();
   taskList.innerHTML = '';
-  tasks.forEach((task, i) => {
+  getFilteredTasks(tasks).forEach(task => {
     const li = document.createElement('li');
     if (task.done) li.classList.add('done');
 
@@ -39,7 +48,7 @@ function render() {
     checkbox.className = 'checkbox';
     checkbox.checked = task.done;
     checkbox.addEventListener('change', () => {
-      tasks[i].done = checkbox.checked;
+      task.done = checkbox.checked;
       saveTasks(tasks);
       render();
     });
@@ -52,9 +61,12 @@ function render() {
     delBtn.className = 'delete-btn';
     delBtn.textContent = '\u00D7';
     delBtn.addEventListener('click', () => {
-      tasks.splice(i, 1);
-      saveTasks(tasks);
-      render();
+      const idx = tasks.indexOf(task);
+      if (idx !== -1) {
+        tasks.splice(idx, 1);
+        saveTasks(tasks);
+        render();
+      }
     });
 
     li.appendChild(checkbox);
@@ -99,3 +111,19 @@ function clearError() {
   err.textContent = '';                            // 2
   err.hidden = true;                               // 3
 }
+function clearError() {
+  const err = document.getElementById('errorMsg');
+  err.textContent = '';
+  err.hidden = true;
+}
+
+// ↓↓↓ ВСТАВИТЬ В КОНЕЦ ФАЙЛА ↓↓↓
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentFilter = btn.dataset.filter;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.toggle('active', b === btn);
+    });
+    render();
+  });
+});
