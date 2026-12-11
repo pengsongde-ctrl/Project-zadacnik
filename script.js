@@ -81,12 +81,23 @@ if (typeof document !== 'undefined') {
   }
 
   function render() {
-    const tasks = loadTasks();
-    taskList.innerHTML = '';
-    getFilteredTasks(tasks).forEach(task => {
-      taskList.appendChild(createTaskItem(task, tasks));
-    });
+  const tasks = loadTasks();
+  const filtered = getFilteredTasks(tasks);
+  taskList.innerHTML = '';
+  filtered.forEach(task => {
+    taskList.appendChild(createTaskItem(task, tasks));
+  });
+
+  const emptyState = document.getElementById('emptyState');
+  if (filtered.length === 0) {
+    emptyState.textContent = tasks.length === 0
+      ? 'Пока задач нет. Добавьте первую!'
+      : 'В этом фильтре задач нет.';
+    emptyState.hidden = false;
+  } else {
+    emptyState.hidden = true;
   }
+}
 
   function addTask() {
     const text = input.value.trim();
