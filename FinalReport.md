@@ -21,4 +21,4 @@
 git clone https://github.com/pengsongde-ctrl/Project-zadacnik.git
 cd Project-zadacnik
 python -m http.server 8000
-# открыть в браузере: http://localhost:8000git add FinalReport.md
+# открыть в браузере: http://localhost:8000git 
